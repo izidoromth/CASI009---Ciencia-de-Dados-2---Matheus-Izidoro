@@ -22,14 +22,18 @@ def process_text(text):
 
 def process_156(raw_data_filepaths):
     processed_df = pd.DataFrame()
-    columns_to_keep = ['SOLICITACAO','DESCRICAO','SEXO']
+    columns_to_keep = ['SOLICITACAO','DESCRICAO','SEXO','DATA','LOGRADOURO_ASS','BAIRRO_ASS']
 
     for filepath in raw_data_filepaths:
         df = None
         for delimiter in [";"]:
             for encoding in ["utf8","latin1"]:
                 try:
-                    df = pd.read_csv(filepath, delimiter=delimiter, encoding=encoding, on_bad_lines='skip')
+                    with open(filepath, 'r', encoding=encoding) as f:
+                        first_line = f.readline().strip()
+                        header_cols = first_line.split(delimiter)
+                        
+                    df = pd.read_csv(filepath, delimiter=delimiter, encoding=encoding, on_bad_lines='skip', usecols=range(len(header_cols)))
                     df.columns = [col.upper() for col in df.columns]
                     processed_df = pd.concat([processed_df, df[columns_to_keep]])
                 except:
